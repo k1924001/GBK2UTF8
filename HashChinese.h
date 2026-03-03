@@ -1,0 +1,24 @@
+#ifndef HASH_CHINESE_H
+#define HASH_CHINESE_H
+
+// 4.9%
+#define HASH_TABLE_SIZE			  3894
+
+#include <stdint.h>
+
+struct HashStruct {
+    uint8_t gbk[2];
+    uint8_t utf8[3];
+};
+
+extern struct HashStruct Hash[HASH_TABLE_SIZE];
+
+extern uint32_t collision_count;
+
+
+int hash_insert(uint8_t* gbk, uint8_t* uf8);
+
+#endif // ! HASH_CHINESE_H
+
+
+
