@@ -4,12 +4,6 @@
 #include <stdint.h>
 #include <string.h>
 
-struct HashStruct Hash[HASH_TABLE_SIZE];
-
-uint32_t collision_count;
-uint32_t collision_step;
-uint32_t collision_step_max;
-
 static uint32_t hash_gbk(const uint8_t* gbk)
 {
 #if 1
@@ -23,6 +17,33 @@ static uint32_t hash_gbk(const uint8_t* gbk)
     return (x1 + x2 - x3) % HASH_TABLE_SIZE;
 #endif
 }
+
+int hash_find(const struct HashStruct* pHASH,const uint8_t* gbk,uint8_t *utf8)
+{
+    uint32_t index = hash_gbk(gbk);
+    uint32_t original_index = index;
+    //uint32_t offset = secondary_hash(gbk);
+    while(1) {
+        if (pHASH[index].gbk[0] == gbk[0] && pHASH[index].gbk[1] == gbk[1]) {
+            utf8[0] = pHASH[index].utf8[0];
+            utf8[1] = pHASH[index].utf8[1];
+            utf8[2] = pHASH[index].utf8[2];
+            //Hash[index].value = 1;
+            return 1;
+        }
+        index = (index + 1) % HASH_TABLE_SIZE;
+        if (index == original_index) 
+            return 0;
+    }
+}
+
+#if HASH_CREAT
+
+struct HashStruct Hash[HASH_TABLE_SIZE];
+
+uint32_t collision_count;
+uint32_t collision_step;
+uint32_t collision_step_max;
 
 int hash_insert(uint8_t* gbk, uint8_t* uf8)
 {
@@ -53,24 +74,7 @@ int hash_insert(uint8_t* gbk, uint8_t* uf8)
             return 0;
     }
 }
-int hash_find(const struct HashStruct* pHASH,const uint8_t* gbk,uint8_t *utf8)
-{
-    uint32_t index = hash_gbk(gbk);
-    uint32_t original_index = index;
-    //uint32_t offset = secondary_hash(gbk);
-    while(1) {
-        if (pHASH[index].gbk[0] == gbk[0] && pHASH[index].gbk[1] == gbk[1]) {
-            utf8[0] = pHASH[index].utf8[0];
-            utf8[1] = pHASH[index].utf8[1];
-            utf8[2] = pHASH[index].utf8[2];
-            //Hash[index].value = 1;
-            return 1;
-        }
-        index = (index + 1) % HASH_TABLE_SIZE;
-        if (index == original_index) 
-            return 0;
-    }
-}
+
 int hash_find_n(const struct HashStruct* pHASH,const uint8_t* gbk,uint8_t *utf8,const uint32_t n)
 {
     for(int i=0;i<n;i++){
@@ -79,3 +83,5 @@ int hash_find_n(const struct HashStruct* pHASH,const uint8_t* gbk,uint8_t *utf8,
     }
     return 1;
 }
+
+#endif

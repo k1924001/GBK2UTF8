@@ -54,7 +54,7 @@ void write_hash_table_to_file(const struct HashStruct *hash_table, int size, con
 
 int main()
 {
-#if 0
+#if 1
     //memset(Hash, 0, sizeof(Hash));
     for (int i = 0;i < 3500;i++) {
         uint32_t offset = i * 2;
@@ -101,7 +101,7 @@ int main()
         printf("%s",utf8);
 #endif
 
-#if 1
+#if 0
     SetConsoleOutputCP(CP_UTF8);
     uint8_t utf8[100];
     uint8_t gbk[100];
