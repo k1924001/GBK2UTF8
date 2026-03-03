@@ -89,7 +89,7 @@ int main()
 
     //write_hash_table_to_file(Hash, HASH_TABLE_SIZE, "HashTable.c", "HashTable.h");
 
-#if 1
+#if 0
     SetConsoleOutputCP(CP_UTF8);
     uint8_t utf8[100];
     #include "HashTable.h"
@@ -99,6 +99,16 @@ int main()
         //for(int i=0;i<6;i++)
             //printf("0x%x ",utf8[i]);
         printf("%s",utf8);
+#endif
+
+#if 1
+    SetConsoleOutputCP(CP_UTF8);
+    uint8_t utf8[100];
+    uint8_t gbk[100];
+    strcpy(gbk,"ÄãºÃ,ÊÀ½ç");
+    #include "GBKtoUTF8.h"
+    GBK_to_UTF8(utf8,gbk,strlen(gbk));
+    printf("%s",utf8);
 #endif
     
     return 0;
