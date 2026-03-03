@@ -1,10 +1,10 @@
-ï»¿#include <stdio.h>
+#include <stdio.h>
+#include <windows.h>
 #include "UTF8chinese.h"
 #include "GBKchinese.h"
 #include "HashChinese.h"
 
 void write_hash_table_to_file(const struct HashStruct *hash_table, int size, const char *c_filename, const char *h_filename) {
-    // å†™å…¥ .c æ–‡ä»¶
     FILE *c_file = fopen(c_filename, "w");
     if (c_file == NULL) {
         printf("Error: Cannot open file %s for writing\n", c_filename);
@@ -31,7 +31,6 @@ void write_hash_table_to_file(const struct HashStruct *hash_table, int size, con
     
     fclose(c_file);
     
-    // å†™å…¥ .h æ–‡ä»¶
     FILE *h_file = fopen(h_filename, "w");
     if (h_file == NULL) {
         printf("Error: Cannot open file %s for writing\n", h_filename);
@@ -91,7 +90,15 @@ int main()
     //write_hash_table_to_file(Hash, HASH_TABLE_SIZE, "HashTable.c", "HashTable.h");
 
 #if 1
-    
+    SetConsoleOutputCP(CP_UTF8);
+    uint8_t utf8[100];
+    #include "HashTable.h"
+    if(hash_find_n(HashTable,"ÄãºÃ¡¢ÊÀ½ç",utf8,5) == 0)
+        printf("not found.");
+    else
+        //for(int i=0;i<6;i++)
+            //printf("0x%x ",utf8[i]);
+        printf("%s",utf8);
 #endif
     
     return 0;

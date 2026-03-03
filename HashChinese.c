@@ -7,8 +7,10 @@
 struct HashStruct Hash[HASH_TABLE_SIZE];
 
 uint32_t collision_count;
+uint32_t collision_step;
+uint32_t collision_step_max;
 
-static uint32_t hash_gbk(uint8_t* gbk)
+static uint32_t hash_gbk(const uint8_t* gbk)
 {
 #if 1
     uint32_t x1 = gbk[0];
@@ -27,27 +29,53 @@ int hash_insert(uint8_t* gbk, uint8_t* uf8)
     uint32_t index = hash_gbk(gbk);
     uint32_t original_index = index;
     //uint32_t offset = secondary_hash(gbk);
-
-    // 线性探测解决冲突
+    uint32_t step = 0;
     while(1) {
-        // 如果当前位置为空，或者键相同（更新操作），则插入
         if (Hash[index].utf8[0] == 0) {
             memcpy(Hash[index].gbk, gbk, 2);
             memcpy(Hash[index].utf8, uf8, 3);
             //Hash[index].value = 1;
 
-            if (index != original_index)
+            if (index != original_index){
                 collision_count++;
+                if(step > collision_step_max)
+                    collision_step_max = step;
+                collision_step += step;
+            }
 
-            return 1; // 成功插入或更新
+            return 1;
         }
 
-        //index = (index + offset) % HASH_TABLE_SIZE;
+        step++;
         index = (index + 1) % HASH_TABLE_SIZE;
 
-        // 如果回到原点，说明表已满
         if (index == original_index) 
-            return 0; // 哈希表已满，插入失败
+            return 0;
     }
 }
-
+int hash_find(const struct HashStruct* pHASH,const uint8_t* gbk,uint8_t *utf8)
+{
+    uint32_t index = hash_gbk(gbk);
+    uint32_t original_index = index;
+    //uint32_t offset = secondary_hash(gbk);
+    while(1) {
+        if (pHASH[index].gbk[0] == gbk[0] && pHASH[index].gbk[1] == gbk[1]) {
+            utf8[0] = pHASH[index].utf8[0];
+            utf8[1] = pHASH[index].utf8[1];
+            utf8[2] = pHASH[index].utf8[2];
+            //Hash[index].value = 1;
+            return 1;
+        }
+        index = (index + 1) % HASH_TABLE_SIZE;
+        if (index == original_index) 
+            return 0;
+    }
+}
+int hash_find_n(const struct HashStruct* pHASH,const uint8_t* gbk,uint8_t *utf8,const uint32_t n)
+{
+    for(int i=0;i<n;i++){
+        if(hash_find(pHASH,gbk + 2*i, utf8 + 3*i) == 0)
+            return 0;
+    }
+    return 1;
+}

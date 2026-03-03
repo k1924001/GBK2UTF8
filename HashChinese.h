@@ -14,9 +14,13 @@ struct HashStruct {
 extern struct HashStruct Hash[HASH_TABLE_SIZE];
 
 extern uint32_t collision_count;
+extern uint32_t collision_step;
+extern uint32_t collision_step_max;
 
 
 int hash_insert(uint8_t* gbk, uint8_t* uf8);
+int hash_find(const struct HashStruct* pHASH,const uint8_t* gbk,uint8_t *utf8);
+int hash_find_n(const struct HashStruct* pHASH,const uint8_t* gbk,uint8_t *utf8,const uint32_t n);
 
 #endif // ! HASH_CHINESE_H
 
