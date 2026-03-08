@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <windows.h>
+#include "GBKtoUTF8.h"
 #include "UTF8chinese.h"
 #include "GBKchinese.h"
 #include "HashChinese.h"
@@ -54,7 +55,8 @@ void write_hash_table_to_file(const struct HashStruct *hash_table, int size, con
 
 int main()
 {
-#if 1
+//creat
+#if HASH_CREAT
     //memset(Hash, 0, sizeof(Hash));
     for (int i = 0;i < 3500;i++) {
         uint32_t offset = i * 2;
@@ -63,52 +65,25 @@ int main()
             printf("hash inser err.");
     }
     printf("Hash inser success. collision_count = %d collision_step = %d collision_step_max = %d.\n", collision_count,collision_step,collision_step_max);
+    write_hash_table_to_file(Hash, HASH_TABLE_SIZE, "HashTable.c", "HashTable.h");
 #endif
 
+//test
 #if 0
-    printf("const struct HashStruct Hash[%d] = {\n", HASH_TABLE_SIZE);
-    for (int i = 0; i < HASH_TABLE_SIZE; i++) {
-        printf("{{0x%02X,0x%02X},{0x%02X,0x%02X,0x%02X}}%s",
-               Hash[i].gbk[0], Hash[i].gbk[1],
-               Hash[i].utf8[0], Hash[i].utf8[1], Hash[i].utf8[2],
-               (i == HASH_TABLE_SIZE - 1) ? "" : ",");
-        
-        if ((i + 1) % 4 == 0 || i == HASH_TABLE_SIZE - 1) {
-            printf("\n");
-        } else {
-            printf(" ");
-        }
-    }
-    printf("};\n");
-#endif
-
-#if 0
-    for(int i=0;i<30;i++)
+    SetConsoleOutputCP(CP_UTF8);
+    uint8_t utf8[50];
+    uint8_t gbk[50];
+    strcpy(gbk,"锂电池");
+    uint8_t size = strlen(gbk);
+    size = GBK_to_UTF8(utf8,gbk,size);
+    utf8[size] = '\0';
+    for(int i=0;i<3;i++)
         printf("0x%x ", chinese_utf8[i]);
-#endif
-
-    //write_hash_table_to_file(Hash, HASH_TABLE_SIZE, "HashTable.c", "HashTable.h");
-
-#if 0
-    SetConsoleOutputCP(CP_UTF8);
-    uint8_t utf8[100];
-    #include "HashTable.h"
-    if(hash_find_n(HashTable,"你好、世界",utf8,5) == 0)
-        printf("not found.");
-    else
-        //for(int i=0;i<6;i++)
-            //printf("0x%x ",utf8[i]);
-        printf("%s",utf8);
-#endif
-
-#if 0
-    SetConsoleOutputCP(CP_UTF8);
-    uint8_t utf8[100];
-    uint8_t gbk[100];
-    strcpy(gbk,"你好,世界");
-    #include "GBKtoUTF8.h"
-    GBK_to_UTF8(utf8,gbk,strlen(gbk));
-    printf("%s",utf8);
+    for(int i=0;i<2;i++)
+        printf("0x%x ", chinese_gbk[i]);
+    for(int i=0;i<2;i++)
+        printf("0x%x ", gbk[i]);
+    printf("\n%s\n",utf8);
 #endif
     
     return 0;

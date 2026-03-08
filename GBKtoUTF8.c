@@ -1,6 +1,10 @@
-#include "GBKtoUTF8.h"
-#include "HashTable.h"
 #include "HashChinese.h"
+#include "GBKtoUTF8.h"
+
+#if HASH_CREAT
+#else
+#include "HashTable.h"
+#endif
 
 #define UNKNOWN_CHAR                 '*';
 
@@ -70,7 +74,11 @@ uint32_t GBK_to_UTF8(char *dst,const char *src,uint32_t len)
             }
             else if((byte0>=0x40 && byte0<=0x7e) || (byte0>=0x80 && byte0<=0xfe)){
                 //uint8_t converted_to_utf8[3];
+#if HASH_CREAT
+                if(hash_find(Hash,src + j,dst + i) == 1){
+#else
                 if(hash_find(HashTable,src + j,dst + i) == 1){
+#endif
                 //if(findUTF8(src + j, converted_to_utf8)){
                     //dst[i++] = converted_to_utf8[0];
                     //dst[i++] = converted_to_utf8[1];
